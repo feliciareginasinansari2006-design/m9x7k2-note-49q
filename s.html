@@ -1,0 +1,851 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Yuk Ketemuu!!</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=Playfair+Display:ital,wght@0,500;0,600;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    :root {
+      --bg: #fbf8f3;
+      --card: rgba(255, 255, 255, 0.92);
+      --ink: #2c2421;
+      --muted: #6e625d;
+      --accent: #c86b67;
+      --accent-dark: #b05551;
+      --border: rgba(44, 36, 33, 0.09);
+      --shadow: 0 24px 60px rgba(72, 52, 42, 0.12), 0 4px 14px rgba(72, 52, 42, 0.05);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100dvh;
+      font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+      color: var(--ink);
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(at 15% 18%, rgba(244, 214, 204, 0.58) 0px, transparent 52%),
+        radial-gradient(at 85% 82%, rgba(220, 232, 245, 0.65) 0px, transparent 54%),
+        radial-gradient(at 80% 15%, rgba(250, 235, 210, 0.58) 0px, transparent 50%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 28px 18px;
+      overflow-x: hidden;
+      position: relative;
+      transition: background-color 0.6s ease;
+    }
+
+    body.mood-happy {
+      background-color: #fdf6f5;
+      background-image:
+        radial-gradient(at 18% 20%, rgba(255, 209, 216, 0.62) 0px, transparent 54%),
+        radial-gradient(at 84% 80%, rgba(245, 222, 255, 0.55) 0px, transparent 54%),
+        radial-gradient(at 78% 16%, rgba(255, 236, 210, 0.6) 0px, transparent 50%);
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.24;
+      background-image: radial-gradient(rgba(44, 36, 33, 0.12) 0.5px, transparent 0.5px);
+      background-size: 16px 16px;
+      z-index: 0;
+    }
+
+    .sticker-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      overflow: hidden;
+    }
+
+    .sticker {
+      position: absolute;
+      background: transparent;
+      border: none;
+      box-shadow: none;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      animation: bob var(--dur, 4.8s) ease-in-out infinite;
+      animation-delay: var(--delay, 0s);
+      transition: opacity 0.45s ease, transform 0.45s ease;
+    }
+
+    .sticker img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+      background: transparent;
+      border: none;
+      box-shadow: none;
+      filter: none;
+      mix-blend-mode: multiply;
+    }
+
+    @keyframes bob {
+      0%, 100% { transform: translateY(0) rotate(var(--rot, -6deg)); }
+      50% { transform: translateY(-10px) rotate(calc(var(--rot, -6deg) + 2.5deg)); }
+    }
+
+    @keyframes sadShake {
+      0%, 100% { transform: translateX(0) rotate(var(--rot, -6deg)); }
+      25% { transform: translateX(-4px) rotate(calc(var(--rot, -6deg) - 2deg)); }
+      75% { transform: translateX(4px) rotate(calc(var(--rot, -6deg) + 2deg)); }
+    }
+
+    @keyframes cheerBounce {
+      0%, 100% { transform: translateY(0) scale(1) rotate(var(--rot, 6deg)); }
+      45% { transform: translateY(-14px) scale(1.05) rotate(calc(var(--rot, 6deg) - 2deg)); }
+    }
+
+    .sticker.is-sad {
+      animation: bob var(--dur, 4.6s) ease-in-out infinite, sadShake 2.8s ease-in-out infinite;
+    }
+
+    .sticker.is-happy {
+      animation: cheerBounce var(--dur, 3.2s) ease-in-out infinite;
+    }
+
+    .s-tl { top: 6%; left: 4%; width: 132px; height: 132px; --rot: -8deg; --dur: 4.8s; --delay: 0s; }
+    .s-ml { top: 43%; left: 2.5%; width: 114px; height: 114px; --rot: 7deg; --dur: 5.4s; --delay: 0.6s; }
+    .s-bl { bottom: 6%; left: 6%; width: 138px; height: 138px; --rot: -6deg; --dur: 4.2s; --delay: 1.1s; }
+    .s-tr { top: 7%; right: 5%; width: 136px; height: 136px; --rot: 8deg; --dur: 5.1s; --delay: 0.3s; }
+    .s-mr { top: 44%; right: 2.5%; width: 114px; height: 114px; --rot: -7deg; --dur: 4.6s; --delay: 0.9s; }
+    .s-br { bottom: 6%; right: 6%; width: 134px; height: 134px; --rot: 6deg; --dur: 5.3s; --delay: 0.4s; }
+
+    .card {
+      width: 100%;
+      max-width: 440px;
+      background: var(--card);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.94);
+      outline: 1px solid var(--border);
+      border-radius: 30px;
+      padding: 46px 34px 44px;
+      box-shadow: var(--shadow);
+      text-align: center;
+      position: relative;
+      z-index: 5;
+      animation: fadeUp 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(18px) scale(0.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .eyebrow {
+      font-family: "Caveat", cursive;
+      font-size: 23px;
+      color: var(--accent);
+      margin-bottom: 12px;
+      letter-spacing: 0.3px;
+    }
+
+    h1 {
+      font-family: "Playfair Display", Georgia, serif;
+      font-size: clamp(28px, 4.5vw, 36px);
+      font-weight: 600;
+      line-height: 1.16;
+      letter-spacing: -0.4px;
+      color: var(--ink);
+      margin-bottom: 16px;
+    }
+
+    h1 em {
+      font-style: italic;
+      color: var(--accent);
+      font-weight: 500;
+    }
+
+    .subtitle {
+      font-size: 14.5px;
+      line-height: 1.7;
+      color: var(--muted);
+      max-width: 335px;
+      margin: 0 auto 24px;
+    }
+
+    .pass-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      max-width: 290px;
+      margin: 0 auto;
+    }
+
+    .pass-input {
+      width: 100%;
+      text-align: center;
+      font-family: "Plus Jakarta Sans", sans-serif;
+      font-size: 18px;
+      font-weight: 600;
+      letter-spacing: 0.32em;
+      padding: 13px 16px;
+      border-radius: 999px;
+      border: 1px solid rgba(44, 36, 33, 0.16);
+      background: rgba(255, 255, 255, 0.92);
+      color: var(--ink);
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .pass-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 4px rgba(200, 107, 103, 0.14);
+    }
+
+    .pass-error {
+      min-height: 20px;
+      font-size: 13px;
+      color: var(--accent);
+      font-weight: 600;
+      opacity: 0;
+      transition: opacity 0.22s ease;
+    }
+
+    .pass-error.show { opacity: 1; }
+
+    .shake { animation: cardShake 0.36s ease; }
+
+    @keyframes cardShake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-8px); }
+      50% { transform: translateX(8px); }
+      75% { transform: translateX(-5px); }
+    }
+
+    .no-reaction {
+      min-height: 22px;
+      font-size: 13px;
+      color: var(--accent);
+      font-weight: 600;
+      margin-bottom: 12px;
+      opacity: 0;
+      transition: opacity 0.25s ease;
+    }
+
+    .no-reaction.show { opacity: 1; }
+
+    .btn-arena {
+      position: relative;
+      width: 100%;
+      min-height: 128px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .btn-group {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      position: relative;
+      z-index: 2;
+    }
+
+    button {
+      font-family: "Plus Jakarta Sans", sans-serif;
+      border: none;
+      cursor: pointer;
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+        background-color 0.2s ease,
+        box-shadow 0.2s ease;
+    }
+
+    .btn-yes {
+      background: var(--accent);
+      color: #fff;
+      font-size: 14.5px;
+      font-weight: 600;
+      padding: 13px 32px;
+      border-radius: 999px;
+      box-shadow: 0 8px 20px rgba(200, 107, 103, 0.32);
+      z-index: 3;
+    }
+
+    .btn-yes:hover {
+      background: var(--accent-dark);
+      transform: translateY(-2px);
+      box-shadow: 0 12px 24px rgba(200, 107, 103, 0.4);
+    }
+
+    .btn-no {
+      background: rgba(255, 255, 255, 0.94);
+      color: var(--muted);
+      border: 1px solid rgba(44, 36, 33, 0.16);
+      font-size: 14.5px;
+      font-weight: 500;
+      padding: 13px 26px;
+      border-radius: 999px;
+      z-index: 4;
+      user-select: none;
+      touch-action: manipulation;
+      will-change: transform;
+    }
+
+    .btn-no:hover { background: #fff; }
+
+    .letter-body {
+      font-size: 14.5px;
+      line-height: 1.8;
+      color: #4f443f;
+      text-align: left;
+      margin: 18px 0 22px;
+      padding: 20px;
+      background: rgba(251, 248, 243, 0.9);
+      border-radius: 18px;
+      border: 1px solid rgba(44, 36, 33, 0.06);
+    }
+
+    .letter-body p + p { margin-top: 12px; }
+
+    .signature {
+      margin-top: 16px;
+      text-align: right;
+      font-family: "Caveat", cursive;
+      font-size: 24px;
+      color: var(--accent);
+    }
+
+    .footer-links {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      margin-top: 4px;
+      flex-wrap: wrap;
+    }
+
+    .text-btn {
+      background: none;
+      color: #8c7f78;
+      font-size: 12.5px;
+      font-weight: 500;
+      padding: 6px 12px;
+      border-radius: 999px;
+    }
+
+    .text-btn:hover {
+      color: var(--ink);
+      background: rgba(44, 36, 33, 0.05);
+    }
+
+    .icon-edit {
+      position: fixed;
+      top: 14px;
+      right: 14px;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid var(--border);
+      color: #6e625d;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      backdrop-filter: blur(8px);
+      z-index: 40;
+    }
+
+    .icon-edit:hover {
+      background: #fff;
+      color: var(--ink);
+    }
+
+    .hidden { display: none !important; }
+
+    .petal {
+      position: fixed;
+      top: -28px;
+      pointer-events: none;
+      z-index: 3;
+      opacity: 0.9;
+      animation: drift linear forwards;
+    }
+
+    @keyframes drift {
+      0% { transform: translateY(0) translateX(0) rotate(0deg); opacity: 0; }
+      12% { opacity: 0.9; }
+      100% { transform: translateY(108vh) translateX(var(--sway, 42px)) rotate(280deg); opacity: 0; }
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(44, 36, 33, 0.42);
+      backdrop-filter: blur(5px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 50;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 420px;
+      max-height: 88dvh;
+      overflow-y: auto;
+      background: #fffdfb;
+      border-radius: 22px;
+      padding: 24px;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      text-align: left;
+    }
+
+    .modal h2 {
+      font-family: "Playfair Display", serif;
+      font-size: 20px;
+      margin-bottom: 14px;
+    }
+
+    .modal label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      margin: 10px 0 5px;
+    }
+
+    .modal input,
+    .modal textarea {
+      width: 100%;
+      font-family: inherit;
+      font-size: 13.5px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(44, 36, 33, 0.16);
+      background: #faf7f4;
+      color: var(--ink);
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 16px;
+    }
+
+    .btn-secondary {
+      background: #eee7e2;
+      color: var(--ink);
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      padding: 9px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    @media (max-width: 960px) {
+      .sticker { transform: scale(0.84); }
+      .s-ml, .s-mr { display: none; }
+    }
+
+    @media (max-width: 640px) {
+      body {
+        padding: 18px 14px 36px;
+        flex-direction: column;
+        justify-content: flex-start;
+      }
+
+      .card {
+        order: 1;
+        margin-top: 44px;
+        margin-bottom: 14px;
+        padding: 34px 20px 30px;
+        border-radius: 24px;
+      }
+
+      .btn-arena { min-height: 142px; }
+
+      .sticker-layer {
+        position: static;
+        order: 2;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+        padding: 0 8px 18px;
+        width: 100%;
+        max-width: 440px;
+      }
+
+      .sticker {
+        position: static;
+        width: 100% !important;
+        height: 86px !important;
+        transform: none !important;
+        animation: none !important;
+      }
+
+      .s-ml, .s-mr { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <button class="icon-edit" id="openEdit" title="Edit pesan" aria-label="Edit pesan">✎</button>
+
+  <section class="card" id="pageLock">
+    <div class="eyebrow">Private note</div>
+    <h1>Masukkan <em>kode</em></h1>
+    <p class="subtitle">
+       Isi kode aksesnya dulu yaa.. kamu pasti tau kok!
+    </p>
+    <form class="pass-wrap" id="lockForm">
+      <input
+        class="pass-input"
+        id="passInput"
+        type="password"
+        inputmode="numeric"
+        maxlength="12"
+        placeholder="••••••"
+        autocomplete="off"
+        required
+      />
+      <div class="pass-error" id="passError">Kode belum tepat, coba lagi.</div>
+      <button class="btn-yes" type="submit">Buka halaman</button>
+    </form>
+  </section>
+
+  <main class="card hidden" id="pageAsk">
+    <div class="eyebrow" id="eyebrowText">Hallo sayang</div>
+    <h1 id="questionText">Mau baca <em>surat </em> ini?</h1>
+    <p class="subtitle" id="subtitleText">
+      Mau yaa?? mau yaa??? kalo gamau juga nanti 'no' nya kabur hehe. Jadi HARUS mau!!
+    </p>
+    <div class="no-reaction" id="noReaction"></div>
+    <div class="btn-arena" id="btnArena">
+      <div class="btn-group" id="btnGroup">
+        <button class="btn-yes" id="btnYes">Yes</button>
+        <button class="btn-no" id="btnNo">No</button>
+      </div>
+    </div>
+  </main>
+
+  <section class="card hidden" id="pageLetter">
+    <div class="eyebrow">A Quick Note</div>
+    <h1 id="letterTitle">Hi <em>Baobei</em></h1>
+    <div class="letter-body" id="letterBody">
+      <p>a66 kebuka juga akhirnya</p>
+      <p>Aku kangen bangett sama kamu, kamu juga ga tahan kan.. ga ketemu akuu ni de baobeii huhuu... Maaf ya aku sering buat kamu kesel dan marah.. maaf ga bisa bikin kamu happy dan ngecewain kamu, ku akan usaha pikirin cara agar kamu happy.. salah satunya buat ini.. mau gaa.. kita ketemu nanti januarii aku kangen bangetttt.. cuman ku akan hargain kalo misal kamu tetap milih februari. karena kan semua ini awal mulanya karena aku. </p>
+      <p>Maaf ya sayang, I Love U</p>
+      <div class="signature" id="signatureText">— Feli 你的宝贝</div>
+    </div>
+    <div class="footer-links">
+      <button class="text-btn" id="btnLockAgain">🔒</button>
+      <button class="text-btn" id="btnReplay">↻</button>
+    </div>
+  </section>
+
+  <div class="sticker-layer" id="stickerLayer" aria-hidden="true"></div>
+
+  <div class="modal-backdrop hidden" id="editModal">
+    <div class="modal">
+      <h2>Edit isi pesan</h2>
+      <label for="inEyebrow">Eyebrow</label>
+      <input id="inEyebrow" type="text" />
+
+      <label for="inQuestion">Judul pertanyaan (boleh pakai &lt;em&gt;...&lt;/em&gt;)</label>
+      <input id="inQuestion" type="text" />
+
+      <label for="inSubtitle">Subjudul</label>
+      <textarea id="inSubtitle" rows="2"></textarea>
+
+      <label for="inLetter">Isi surat (pisah paragraf dengan baris kosong)</label>
+      <textarea id="inLetter" rows="5"></textarea>
+
+      <label for="inSignature">Tanda tangan</label>
+      <input id="inSignature" type="text" />
+
+      <div class="modal-actions">
+        <button class="btn-secondary" id="btnReset">Reset</button>
+        <button class="btn-secondary" id="btnCancel">Batal</button>
+        <button class="btn-primary" id="btnSave">Simpan</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "little_note_custom_v1";
+    const ACCESS_CODE = "121224";
+
+    const DEFAULT_DATA = {
+      eyebrow: "Hallo Baobei",
+      question: "Mau baca <em>surat </em> ini?",
+      subtitle: "Mau yaa?? mau yaa??? kalo gamau juga nanti 'no' nya kabur hehe. Jadi HARUS mau!!",
+      letter: "a66 kebuka juga akhirnya.\n\nAku kangen bangett sama kamu, kamu juga ga tahan kan.. ga ketemu akuu ni de baobeii huhuu... Maaf ya aku sering buat kamu kesel dan marah.. maaf ga bisa bikin kamu happy dan ngecewain kamu, ku akan usaha pikirin cara agar kamu happy.. salah satunya buat ini.. mau gaa.. kita ketemu nanti januarii aku kangen bangetttt.. cuman ku akan hargain kalo misal kamu tetap milih februari. karena kan semua ini awal mulanya karena aku. \n\nKamu hv fun ya jalan2nyaa dan jangan lupa jaga kesehatan. \n\nMaaf ya sayang, I Love U",
+      signature: "— Feli 你的宝贝"
+    };
+
+    // Tanpa 5.webp yang berbingkai kotak di slide kunci awal
+    const LOCK_STICKERS = [
+      { cls: "s-tl", src: "6.png" },
+      { cls: "s-ml", src: "7.png" },
+      { cls: "s-tr", src: "7.png" },
+      { cls: "s-mr", src: "6.png" }
+    ];
+
+    const SAD_STICKERS = [
+      { cls: "s-tl", src: "6.png" },
+      { cls: "s-ml", src: "7.png" },
+      { cls: "s-tr", src: "7.png" },
+      { cls: "s-mr", src: "6.png" }
+    ];
+
+    const HAPPY_STICKERS = [
+      { cls: "s-tl", src: "2.png" },
+      { cls: "s-ml", src: "4.png" },
+      { cls: "s-bl", src: "3.png" },
+      { cls: "s-tr", src: "1.png" },
+      { cls: "s-mr", src: "2.png" },
+      { cls: "s-br", src: "3.png" }
+    ];
+
+    const NO_MESSAGES = [
+      "Hihi kabur dulu~",
+      "Nggak akan kenaa! Coba klik Yes dong.",
+      "Masih di sini kok, nggak hilang.",
+      "Buka aja yukk."
+    ];
+
+    const DODGE_OFFSETS = [
+      { x: -115, y: 0 },
+      { x: 0, y: 48 },
+      { x: -110, y: 44 },
+      { x: 112, y: 42 },
+      { x: 0, y: -46 },
+      { x: -105, y: -40 }
+    ];
+
+    let noCount = 0;
+    let dodgeIdx = 0;
+    let petalTimer = null;
+
+    const pageLock = document.getElementById("pageLock");
+    const pageAsk = document.getElementById("pageAsk");
+    const pageLetter = document.getElementById("pageLetter");
+    const lockForm = document.getElementById("lockForm");
+    const passInput = document.getElementById("passInput");
+    const passError = document.getElementById("passError");
+    const stickerLayer = document.getElementById("stickerLayer");
+    const noReaction = document.getElementById("noReaction");
+    const btnArena = document.getElementById("btnArena");
+    const btnYes = document.getElementById("btnYes");
+    const btnNo = document.getElementById("btnNo");
+    const btnReplay = document.getElementById("btnReplay");
+    const btnLockAgain = document.getElementById("btnLockAgain");
+
+    function loadData() {
+      try {
+        return { ...DEFAULT_DATA, ...JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}") };
+      } catch {
+        return { ...DEFAULT_DATA };
+      }
+    }
+
+    function applyData(data) {
+      document.getElementById("eyebrowText").textContent = data.eyebrow;
+      document.getElementById("questionText").innerHTML = data.question;
+      document.getElementById("subtitleText").textContent = data.subtitle;
+
+      const paras = data.letter
+        .split(/\n\s*\n/)
+        .map(p => p.trim())
+        .filter(Boolean);
+      const letterBody = document.getElementById("letterBody");
+      letterBody.innerHTML = paras.map(p => `<p>${escapeHtml(p)}</p>`).join("") +
+        `<div class="signature" id="signatureText">${escapeHtml(data.signature)}</div>`;
+    }
+
+    function escapeHtml(str) {
+      return str
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function renderStickers(mode) {
+      const list = mode === "happy" ? HAPPY_STICKERS : mode === "lock" ? LOCK_STICKERS : SAD_STICKERS;
+      const moodClass = mode === "happy" ? "is-happy" : "is-sad";
+      stickerLayer.innerHTML = list.map(item => `
+        <div class="sticker ${item.cls} ${moodClass}">
+          <img src="${item.src}" alt="" loading="lazy" />
+        </div>
+      `).join("");
+    }
+
+    function fleeNoButton(e) {
+      if (e) e.preventDefault();
+      noCount += 1;
+      const msg = NO_MESSAGES[Math.min(noCount - 1, NO_MESSAGES.length - 1)];
+      noReaction.textContent = msg;
+      noReaction.classList.add("show");
+
+      const arenaRect = btnArena.getBoundingClientRect();
+      const noRect = btnNo.getBoundingClientRect();
+      const slot = DODGE_OFFSETS[dodgeIdx % DODGE_OFFSETS.length];
+      dodgeIdx += 1;
+
+      const scaleX = arenaRect.width < 340 ? 0.65 : 1;
+      let tx = slot.x * scaleX;
+      let ty = slot.y;
+
+      const maxHalfX = Math.max(40, (arenaRect.width - noRect.width) / 2 - 8);
+      const maxHalfY = Math.max(24, (arenaRect.height - noRect.height) / 2 - 4);
+      tx = Math.max(-maxHalfX, Math.min(maxHalfX, tx));
+      ty = Math.max(-maxHalfY, Math.min(maxHalfY, ty));
+
+      btnNo.style.transform = `translate(${tx}px, ${ty}px)`;
+    }
+
+    function spawnPetals() {
+      clearInterval(petalTimer);
+      const icons = ["💗", "✨", "🌸", "💖"];
+      petalTimer = setInterval(() => {
+        const el = document.createElement("div");
+        el.className = "petal";
+        el.textContent = icons[Math.floor(Math.random() * icons.length)];
+        el.style.left = `${Math.random() * 100}vw`;
+        el.style.fontSize = `${14 + Math.random() * 10}px`;
+        el.style.setProperty("--sway", `${(Math.random() - 0.5) * 120}px`);
+        const dur = 4.2 + Math.random() * 2.8;
+        el.style.animationDuration = `${dur}s`;
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), dur * 1000);
+      }, 420);
+    }
+
+    function stopPetals() {
+      clearInterval(petalTimer);
+      document.querySelectorAll(".petal").forEach(p => p.remove());
+    }
+
+    function resetNoButton() {
+      noCount = 0;
+      dodgeIdx = 0;
+      noReaction.classList.remove("show");
+      btnNo.style.transform = "translate(0px, 0px)";
+    }
+
+    function goLock() {
+      resetNoButton();
+      stopPetals();
+      document.body.classList.remove("mood-happy");
+      pageAsk.classList.add("hidden");
+      pageLetter.classList.add("hidden");
+      pageLock.classList.remove("hidden");
+      passInput.value = "";
+      passError.classList.remove("show");
+      renderStickers("lock");
+    }
+
+    function goAsk() {
+      resetNoButton();
+      stopPetals();
+      document.body.classList.remove("mood-happy");
+      pageLock.classList.add("hidden");
+      pageLetter.classList.add("hidden");
+      pageAsk.classList.remove("hidden");
+      renderStickers("sad");
+    }
+
+    function goHappy() {
+      resetNoButton();
+      document.body.classList.add("mood-happy");
+      pageLock.classList.add("hidden");
+      pageAsk.classList.add("hidden");
+      pageLetter.classList.remove("hidden");
+      renderStickers("happy");
+      spawnPetals();
+    }
+
+    lockForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (passInput.value.trim() === ACCESS_CODE) {
+        passError.classList.remove("show");
+        goAsk();
+      } else {
+        passError.classList.add("show");
+        pageLock.classList.remove("shake");
+        void pageLock.offsetWidth;
+        pageLock.classList.add("shake");
+        passInput.select();
+      }
+    });
+
+    btnNo.addEventListener("pointerenter", fleeNoButton);
+    btnNo.addEventListener("pointerdown", fleeNoButton);
+    btnNo.addEventListener("click", fleeNoButton);
+    btnYes.addEventListener("click", goHappy);
+    btnReplay.addEventListener("click", goAsk);
+    btnLockAgain.addEventListener("click", goLock);
+
+    const editModal = document.getElementById("editModal");
+    document.getElementById("openEdit").addEventListener("click", () => {
+      const d = loadData();
+      document.getElementById("inEyebrow").value = d.eyebrow;
+      document.getElementById("inQuestion").value = d.question;
+      document.getElementById("inSubtitle").value = d.subtitle;
+      document.getElementById("inLetter").value = d.letter;
+      document.getElementById("inSignature").value = d.signature;
+      editModal.classList.remove("hidden");
+    });
+
+    document.getElementById("btnCancel").addEventListener("click", () => {
+      editModal.classList.add("hidden");
+    });
+
+    document.getElementById("btnReset").addEventListener("click", () => {
+      localStorage.removeItem(STORAGE_KEY);
+      applyData(DEFAULT_DATA);
+      editModal.classList.add("hidden");
+    });
+
+    document.getElementById("btnSave").addEventListener("click", () => {
+      const updated = {
+        eyebrow: document.getElementById("inEyebrow").value.trim() || DEFAULT_DATA.eyebrow,
+        question: document.getElementById("inQuestion").value.trim() || DEFAULT_DATA.question,
+        subtitle: document.getElementById("inSubtitle").value.trim() || DEFAULT_DATA.subtitle,
+        letter: document.getElementById("inLetter").value.trim() || DEFAULT_DATA.letter,
+        signature: document.getElementById("inSignature").value.trim() || DEFAULT_DATA.signature
+      };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
+      applyData(updated);
+      editModal.classList.add("hidden");
+    });
+
+    applyData(loadData());
+    renderStickers("lock");
+  </script>
+</body>
+</html>
